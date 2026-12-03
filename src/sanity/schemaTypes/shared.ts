@@ -20,10 +20,16 @@ export const imageWithAlt = (name: string, title: string, description?: string) 
 export const slugField = defineField({
   name: "slug",
   title: "Dirección de la página",
-  description: "Se genera a partir del título. Ejemplo: punta-cana",
+  description:
+    "Pulsa «Generar» para crearla a partir del título. Solo minúsculas, números y guiones. Ejemplo: punta-cana (no pegues enlaces aquí).",
   type: "slug",
   options: { source: "title", maxLength: 96 },
-  validation: (rule) => rule.required(),
+  validation: (rule) =>
+    rule.required().custom((value?: { current?: string }) =>
+      !value?.current || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.current)
+        ? true
+        : "Solo minúsculas, números y guiones (ej. punta-cana). Pulsa «Generar» para crearla desde el título."
+    ),
 });
 
 export const sectionsField = defineField({

@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MapPin } from "lucide-react";
+import CardImage from "@/components/seo/CardImage";
 import type { ContentPage } from "@/lib/travel-content";
 
 /** Promociones vigentes que se cargan desde el panel (sin contar la destacada). */
@@ -23,16 +23,10 @@ const PromotionsGrid = ({ promotions }: { promotions: ContentPage[] }) => {
               href={`/paquetes/${promo.slug}`}
               className="group flex flex-col overflow-hidden rounded-[2rem] border border-brand-slate bg-white shadow-sm transition-shadow hover:shadow-xl"
             >
-              <div className="relative h-56 overflow-hidden">
-                <Image
-                  src={promo.heroImage}
-                  alt={promo.imageAlt}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+              <div className="relative">
+                <CardImage page={promo} sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" />
                 {promo.price ? (
-                  <span className="absolute left-4 top-4 rounded-full bg-brand-gold px-3 py-1 text-[11px] font-black text-brand-navy">
+                  <span className="absolute left-4 top-4 rounded-full bg-brand-gold px-3 py-1 text-[11px] font-black text-brand-navy shadow-md">
                     {promo.price}
                   </span>
                 ) : null}

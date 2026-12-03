@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MapPin } from "lucide-react";
+import CardImage from "@/components/seo/CardImage";
 import type { ContentPage } from "@/lib/travel-content";
 import { getContentPath } from "@/lib/structured-data";
 
@@ -19,16 +19,10 @@ const ContentCard = ({ page, headingLevel = "h3" }: ContentCardProps) => {
       href={getContentPath(page)}
       className="group flex flex-col overflow-hidden rounded-[2rem] border border-brand-slate bg-white shadow-sm transition-shadow hover:shadow-xl"
     >
-      <div className="relative h-56 overflow-hidden">
-        <Image
-          src={page.heroImage}
-          alt={page.imageAlt}
-          fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
-        />
+      <div className="relative">
+        <CardImage page={page} sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" />
         {page.price ? (
-          <span className="absolute left-4 top-4 rounded-full bg-brand-gold px-3 py-1 text-[11px] font-black text-brand-navy">
+          <span className="absolute left-4 top-4 rounded-full bg-brand-gold px-3 py-1 text-[11px] font-black text-brand-navy shadow-md">
             {page.price}
           </span>
         ) : null}

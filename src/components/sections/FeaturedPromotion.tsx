@@ -58,66 +58,70 @@ const FeaturedPromotion = ({ promo }: FeaturedPromotionProps) => {
           data-reveal initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="overflow-hidden rounded-[2rem] bg-white shadow-2xl"
+          className="grid overflow-hidden rounded-[2rem] bg-white shadow-2xl lg:grid-cols-[minmax(0,460px)_1fr]"
         >
-          <div className="w-full bg-brand-slate">
+          {/* Flyer entero a la izquierda (arriba en móvil), con tamaño contenido
+              para que flyers cuadrados o verticales no ocupen toda la pantalla. */}
+          <div className="flex items-center justify-center bg-brand-navy p-4 lg:p-6">
             <img
               src={promo.promoImage ?? promo.heroImage}
               alt={promo.imageAlt}
               loading="eager"
               decoding="async"
               fetchPriority="high"
-              className="block h-auto w-full"
+              className="block h-auto max-h-[70vh] w-auto max-w-full rounded-2xl"
             />
           </div>
 
-          {facts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 border-t border-brand-slate p-5 md:grid-cols-3">
-              {facts.map(({ Icon, label, value }) => (
-                <div key={label} className="flex items-center gap-3 rounded-2xl bg-brand-slate px-5 py-4">
-                  <Icon className="text-brand-teal" size={20} />
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-brand-navy/50">{label}</p>
-                    <p className="text-sm font-bold text-brand-navy">{value}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : null}
-
-          <div className={`grid grid-cols-1 gap-8 p-8 lg:p-10 ${promo.highlights.length > 0 ? "lg:grid-cols-[0.9fr_1.1fr]" : ""}`}>
-            <div className="rounded-2xl bg-brand-teal p-8 text-white">
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 text-brand-gold">
-                <Sprout size={24} />
-              </div>
-              <h3 className="font-montserrat mb-4 text-2xl font-extrabold leading-tight tracking-tight">
-                {intro?.title ?? promo.shortTitle}
-              </h3>
-              <p className="text-sm leading-relaxed text-white/85">{intro?.body ?? promo.description}</p>
-              {moreSections.slice(0, 1).map((section) => (
-                <p key={section.title} className="mt-5 text-sm leading-relaxed text-white/85">
-                  {section.body}
-                </p>
-              ))}
-            </div>
-
-            {promo.highlights.length > 0 ? (
-            <div>
-              <div className="mb-6 flex items-center gap-3">
-                <Sparkles className="text-brand-gold" size={24} />
-                <h3 className="font-montserrat text-2xl font-extrabold text-brand-navy tracking-tight">Qué incluye</h3>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {promo.highlights.map((text) => (
-                  <div key={text} className="flex items-center gap-3 rounded-2xl border border-brand-slate bg-brand-slate/60 px-4 py-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-teal shadow-sm">
-                      <Check size={19} />
+          <div className="flex flex-col justify-center gap-6 p-6 md:p-8 lg:p-10">
+            {facts.length > 0 ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+                {facts.map(({ Icon, label, value }) => (
+                  <div key={label} className="flex items-center gap-3 rounded-2xl bg-brand-slate px-5 py-4">
+                    <Icon className="shrink-0 text-brand-teal" size={20} />
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-brand-navy/50">{label}</p>
+                      <p className="text-sm font-bold text-brand-navy">{value}</p>
                     </div>
-                    <p className="text-sm font-semibold leading-snug text-brand-navy/75">{text}</p>
                   </div>
                 ))}
               </div>
-            </div>
+            ) : null}
+
+            {intro || promo.description ? (
+              <div className="rounded-2xl bg-brand-teal p-7 text-white">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-brand-gold">
+                  <Sprout size={22} />
+                </div>
+                <h3 className="font-montserrat mb-3 text-xl font-extrabold leading-tight tracking-tight md:text-2xl">
+                  {intro?.title ?? promo.shortTitle}
+                </h3>
+                <p className="text-sm leading-relaxed text-white/85">{intro?.body ?? promo.description}</p>
+                {moreSections.slice(0, 1).map((section) => (
+                  <p key={section.title} className="mt-4 text-sm leading-relaxed text-white/85">
+                    {section.body}
+                  </p>
+                ))}
+              </div>
+            ) : null}
+
+            {promo.highlights.length > 0 ? (
+              <div>
+                <div className="mb-4 flex items-center gap-3">
+                  <Sparkles className="text-brand-gold" size={22} />
+                  <h3 className="font-montserrat text-xl font-extrabold text-brand-navy tracking-tight md:text-2xl">Qué incluye</h3>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {promo.highlights.map((text) => (
+                    <div key={text} className="flex items-center gap-3 rounded-2xl border border-brand-slate bg-brand-slate/60 px-4 py-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-teal shadow-sm">
+                        <Check size={18} />
+                      </div>
+                      <p className="text-sm font-semibold leading-snug text-brand-navy/75">{text}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             ) : null}
           </div>
         </motion.div>
