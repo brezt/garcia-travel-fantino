@@ -57,7 +57,11 @@ const findPlaceId = async (key: string) => {
   return data.places?.[0]?.id;
 };
 
-export const getGoogleReviews = async (): Promise<GoogleReviews | null> => {
+/**
+ * En inglés, Google devuelve la reseña traducida automáticamente (`text`) además del
+ * original (`originalText`): en /en se muestra la traducida.
+ */
+export const getGoogleReviews = async (locale: "es" | "en" = "es"): Promise<GoogleReviews | null> => {
   const key = process.env.GOOGLE_PLACES_API_KEY?.trim();
   if (!key) return null;
 
@@ -65,7 +69,7 @@ export const getGoogleReviews = async (): Promise<GoogleReviews | null> => {
     const placeId = process.env.GOOGLE_PLACE_ID?.trim() || (await findPlaceId(key));
     if (!placeId) throw new Error("no se encontró el lugar");
 
-    const response = await fetch(`${API}/places/${encodeURIComponent(placeId)}?languageCode=es`, {
+    const response = await fetch(`${API}/places/${encodeURIComponent(placeId)}?languageCode=${locale}`, {
       headers: {
         "X-Goog-Api-Key": key,
         "X-Goog-FieldMask": "rating,userRatingCount,googleMapsUri,reviews",
@@ -77,11 +81,13 @@ export const getGoogleReviews = async (): Promise<GoogleReviews | null> => {
 
     const reviews = (place.reviews ?? [])
       .map((review) => ({
-        author: review.authorAttribution?.displayName ?? "Cliente de Google",
+        author: review.authorAttribution?.displayName ?? (locale === "en" ? "Google user" : "Cliente de Google"),
         authorUrl: review.authorAttribution?.uri,
         authorPhoto: review.authorAttribution?.photoUri,
         rating: review.rating ?? 5,
-        text: (review.originalText?.text ?? review.text?.text ?? "").trim(),
+        text: (
+          (locale === "en" ? review.text?.text ?? review.originalText?.text : review.originalText?.text ?? review.text?.text) ?? ""
+        ).trim(),
         when: review.relativePublishTimeDescription ?? "",
       }))
       // Se muestran tal como las da Google (sin elegir por estrellas); solo se omiten las que no tienen texto.

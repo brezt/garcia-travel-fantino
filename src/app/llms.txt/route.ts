@@ -56,6 +56,10 @@ export async function GET() {
     `- [Términos y condiciones](${md("/terminos")})`,
     `- [Sitemap](${getSiteUrl("/sitemap.xml")})`,
     "",
+    "## English",
+    "",
+    `- [English version of the website](${getSiteUrl("/en")}): the same agency information, destinations and deals in English (pages under /en, e.g. /en/destinations, /en/about, /en/contact)`,
+    "",
   ].join("\n");
 
   return new Response(body, {

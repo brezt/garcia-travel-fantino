@@ -37,6 +37,10 @@ const homeLinkHeader = [
 ].join(", ");
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Hay varios layouts raíz (español, inglés y /admin): la página 404 general está en src/app/global-not-found.tsx.
+    globalNotFound: true,
+  },
   images: {
     // Sin optimizar en el servidor: cada CDN entrega la imagen al tamaño justo (ver image-loader.ts).
     loader: "custom",

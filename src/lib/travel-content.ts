@@ -1,4 +1,5 @@
 import { getSiteUrl, siteConfig } from "@/lib/site";
+import type { Locale } from "@/i18n/config";
 
 export type ContentPage = {
   slug: string;
@@ -35,6 +36,68 @@ export type ContentPage = {
   whatsappMessage: string;
   /** Fecha de la última edición (la pone el panel). */
   updatedAt?: string;
+  /** Textos en inglés (los que falten se muestran en español). */
+  en?: ContentTranslation;
+  /**
+   * Si esta versión está realmente en el idioma pedido. Un destino del panel sin
+   * textos en inglés se muestra en /en con el texto en español, pero sin indexar.
+   */
+  translated?: boolean;
+};
+
+/** Campos de un destino o paquete que se pueden traducir. */
+export type ContentTranslation = Partial<
+  Pick<
+    ContentPage,
+    | "title"
+    | "shortTitle"
+    | "description"
+    | "imageAlt"
+    | "eyebrow"
+    | "location"
+    | "duration"
+    | "price"
+    | "highlights"
+    | "sections"
+    | "faq"
+    | "whatsappMessage"
+  >
+>;
+
+const filled = <T,>(value: T | undefined): value is T =>
+  Array.isArray(value) ? value.length > 0 : Boolean(value);
+
+/**
+ * Versión de un destino o paquete en el idioma pedido. En inglés usa los textos de
+ * `en` y, para lo que falte, el texto en español.
+ */
+export const localizeContentPage = (page: ContentPage, locale: Locale): ContentPage => {
+  if (locale === "es") return { ...page, translated: true };
+  const en = page.en ?? {};
+  const pick = <K extends keyof ContentTranslation>(key: K) =>
+    (filled(en[key]) ? en[key] : page[key]) as ContentPage[K];
+  const title = pick("title");
+
+  return {
+    ...page,
+    title,
+    shortTitle: filled(en.shortTitle) ? en.shortTitle : filled(en.title) ? en.title : page.shortTitle,
+    metaTitle: `${title} | ${siteConfig.name}`,
+    description: pick("description"),
+    imageAlt: pick("imageAlt"),
+    eyebrow: filled(en.eyebrow) ? en.eyebrow : page.type === "package" ? "Travel deal" : "Destination",
+    location: pick("location"),
+    duration: pick("duration"),
+    price: pick("price"),
+    highlights: pick("highlights"),
+    sections: pick("sections"),
+    faq: pick("faq"),
+    whatsappMessage: filled(en.whatsappMessage)
+      ? en.whatsappMessage
+      : `Hi Garcia Travel, I'm interested in "${title}". Could you send me more information?`,
+    // Traducida solo si tiene al menos el título y el resumen en inglés.
+    translated: filled(en.title) && filled(en.description),
+  };
 };
 
 export const destinations: ContentPage[] = [
@@ -81,6 +144,45 @@ export const destinations: ContentPage[] = [
     ],
     whatsappMessage:
       "Hola Garcia Travel, quiero cotizar un viaje a Punta Cana desde Fantino. Me gustaría recibir opciones de hoteles todo incluido, vuelos, traslados y disponibilidad.",
+    en: {
+      title: "Punta Cana Vacation Packages",
+      shortTitle: "Punta Cana",
+      description:
+        "Get a quote for Punta Cana vacation packages with all-inclusive resorts, flights, airport transfers and personal advice from Garcia Travel Fantino, a travel agency in the Dominican Republic.",
+      imageAlt: "Tropical beach in Punta Cana with white sand and crystal-clear water",
+      eyebrow: "All-inclusive destination",
+      location: "Punta Cana, Dominican Republic",
+      highlights: [
+        "All-inclusive resorts",
+        "White-sand beaches",
+        "Options for couples and families",
+        "Local advice from a Dominican agency",
+      ],
+      sections: [
+        {
+          title: "Packages designed for relaxing",
+          body: "Punta Cana is one of the best choices for travelers looking for beaches, comfort and all-inclusive hotels. At Garcia Travel Fantino we help you compare resorts, dates, flights and conditions so you can choose the option that fits your budget.",
+        },
+        {
+          title: "What we can arrange",
+          body: "We can help you with accommodation, airport transfers, excursions, travel insurance and extra services, so everything is clear from the very first message.",
+        },
+      ],
+      faq: [
+        {
+          question: "Can I get a Punta Cana quote on WhatsApp?",
+          answer:
+            "Yes. Send us your approximate dates, number of travelers and room type and we will send you personalized options.",
+        },
+        {
+          question: "Are there options for families?",
+          answer:
+            "Yes. We can find family-friendly resorts with kids' clubs, pools, restaurants and entertainment.",
+        },
+      ],
+      whatsappMessage:
+        "Hi Garcia Travel, I'd like a quote for a trip to Punta Cana. Please send me options for all-inclusive hotels, flights, transfers and availability.",
+    },
   },
   {
     slug: "bayahibe",
@@ -125,6 +227,45 @@ export const destinations: ContentPage[] = [
     ],
     whatsappMessage:
       "Hola Garcia Travel, quiero cotizar un viaje a Bayahibe desde Fantino. Me interesa conocer hoteles, traslados, excursiones y disponibilidad.",
+    en: {
+      title: "Bayahibe Vacation Packages",
+      shortTitle: "Bayahibe",
+      description:
+        "Book Bayahibe vacation packages with help choosing hotels, excursions to Saona Island, transfers and beach experiences in the Dominican Republic.",
+      imageAlt: "Bayahibe coastline with blue sea and a tropical atmosphere",
+      eyebrow: "Beach destination",
+      location: "Bayahibe, Dominican Republic",
+      highlights: [
+        "Crystal-clear water",
+        "Excursions to Saona Island",
+        "Quiet, laid-back atmosphere",
+        "Hotels for couples and families",
+      ],
+      sections: [
+        {
+          title: "A quiet, natural destination",
+          body: "Bayahibe is ideal if you want a beach getaway with crystal-clear water, a relaxed atmosphere and easy access to memorable excursions such as Saona Island.",
+        },
+        {
+          title: "Planning with local support",
+          body: "From our office in the Dominican Republic we help you plan your dates, accommodation, transfers and activities, so you know exactly what you are getting before you book.",
+        },
+      ],
+      faq: [
+        {
+          question: "Is Bayahibe a good choice for couples?",
+          answer:
+            "Yes. It is a favorite for couples thanks to its calm atmosphere, beaches and excursions.",
+        },
+        {
+          question: "Can you include an excursion to Saona Island?",
+          answer:
+            "Yes. We can recommend packages or excursions depending on your dates and availability.",
+        },
+      ],
+      whatsappMessage:
+        "Hi Garcia Travel, I'd like a quote for a trip to Bayahibe. I'm interested in hotels, transfers, excursions and availability.",
+    },
   },
   {
     slug: "samana",
@@ -169,6 +310,44 @@ export const destinations: ContentPage[] = [
     ],
     whatsappMessage:
       "Hola Garcia Travel, quiero cotizar un viaje a Samaná desde Fantino. Me gustaría recibir opciones de hoteles, excursiones y fechas disponibles.",
+    en: {
+      title: "Samaná Vacation Packages",
+      shortTitle: "Samaná",
+      description:
+        "Get a quote for a trip to Samaná with beaches, nature, whale watching season, excursions and personal assistance from Garcia Travel Fantino.",
+      imageAlt: "Natural landscape of Samaná in the Dominican Republic",
+      eyebrow: "Nature and beaches",
+      location: "Samaná, Dominican Republic",
+      highlights: [
+        "Beaches and nature",
+        "Memorable excursions",
+        "Humpback whale season",
+        "Great for short getaways",
+      ],
+      sections: [
+        {
+          title: "The Dominican Republic's natural side",
+          body: "Samaná combines beaches, mountains, excursions and nature experiences. It is a great alternative for travelers who want something different from a traditional resort.",
+        },
+        {
+          title: "Help choosing the best dates",
+          body: "We help you check the season, availability, accommodation and activities so you can plan a trip that balances experience and budget.",
+        },
+      ],
+      faq: [
+        {
+          question: "When is the best time to visit Samaná?",
+          answer:
+            "It depends on the experience you are looking for. We can advise you on beaches, excursions or the humpback whale season.",
+        },
+        {
+          question: "Does Garcia Travel Fantino help with excursions?",
+          answer: "Yes. We can help you choose the available options to complete your trip.",
+        },
+      ],
+      whatsappMessage:
+        "Hi Garcia Travel, I'd like a quote for a trip to Samaná. Please send me options for hotels, excursions and available dates.",
+    },
   },
 ];
 
@@ -222,6 +401,47 @@ export const packages: ContentPage[] = [
     ],
     whatsappMessage:
       "Hola Garcia Travel, quiero asegurar mi cupo para la Feria de las Flores en Medellín 2026 del 07 al 11 de agosto. Me interesa el paquete de USD 850 p/p en DBL-TPL. ¿Podrían confirmarme disponibilidad y forma de pago?",
+    en: {
+      title: "Medellín Flower Festival 2026",
+      shortTitle: "Flower Festival",
+      description:
+        "Book your spot for the 2026 Flower Festival in Medellín with Garcia Travel Fantino. Trip from August 7 to 11 with flights, hotel, transfers, excursions and insurance.",
+      imageAlt: "Garcia Travel Fantino's Medellín Flower Festival 2026 deal",
+      eyebrow: "Featured deal",
+      location: "Medellín, Colombia",
+      duration: "August 7 to 11, 2026",
+      price: "USD 850 per person (double or triple room)",
+      highlights: [
+        "Flights with checked baggage",
+        "Luxury hotel in El Poblado",
+        "Transfers included",
+        "2 main excursions",
+        "Majestic yacht experience",
+        "Travel insurance",
+      ],
+      sections: [
+        {
+          title: "Enjoy Colombia's most colorful festival",
+          body: "The Flower Festival is Medellín's signature celebration: tradition, music, culture and the iconic silleteros filling the city with life and joy.",
+        },
+        {
+          title: "A complete experience",
+          body: "The package includes accommodation, transfers, the main excursions, a yacht experience and travel insurance, so you can simply enjoy Medellín.",
+        },
+      ],
+      faq: [
+        {
+          question: "When is the Medellín trip?",
+          answer: "The trip is scheduled from August 7 to 11, 2026.",
+        },
+        {
+          question: "How do I book my spot?",
+          answer: "Message us on WhatsApp to confirm availability, payment options and booking requirements.",
+        },
+      ],
+      whatsappMessage:
+        "Hi Garcia Travel, I'd like to book a spot for the 2026 Medellín Flower Festival (August 7 to 11), USD 850 per person in a double or triple room. Could you confirm availability and payment options?",
+    },
   },
 ];
 

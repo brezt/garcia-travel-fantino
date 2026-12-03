@@ -6,17 +6,60 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import { openWhatsApp } from "@/lib/whatsapp";
+import { localizePath, type Locale } from "@/i18n/config";
 
-const Destinations = () => {
+const es = {
+  eyebrow: "Destinos Estrella",
+  title: "Explora lo inexplorado",
+  popular: "Más popular",
+  puntaCana: "El destino ideal para playas de arena blanca y resorts todo incluido de primera categoría.",
+  discover: "Descubrir",
+  samana: "Santuario de ballenas y naturaleza.",
+  viewDestination: "Ver destino",
+  bayahibe: "Aguas cristalinas y ambiente sereno.",
+  puertoPlata: "Cultura, teleférico y encanto colonial.",
+  puertoPlataMessage: "Hola, me interesa obtener información sobre viajes a Puerto Plata.",
+  puertoPlataAria: "Cotizar un viaje a Puerto Plata por WhatsApp",
+  internationalTop: "Viajes",
+  internationalBottom: "internacionales",
+  international: "Cruceros y destinos globales desde Fantino para el mundo.",
+  internationalMessage: "Hola, me interesan las opciones de viajes internacionales y cruceros.",
+  learnMore: "Conocer más",
+};
+
+const copy: Record<Locale, typeof es> = {
+  es,
+  en: {
+    eyebrow: "Star destinations",
+    title: "Explore the unexplored",
+    popular: "Most popular",
+    puntaCana: "The perfect destination for white-sand beaches and top-tier all-inclusive resorts.",
+    discover: "Discover",
+    samana: "Whale sanctuary and unspoiled nature.",
+    viewDestination: "View destination",
+    bayahibe: "Crystal-clear water and a calm atmosphere.",
+    puertoPlata: "Culture, cable car and colonial charm.",
+    puertoPlataMessage: "Hi, I'd like information about trips to Puerto Plata.",
+    puertoPlataAria: "Get a quote for Puerto Plata on WhatsApp",
+    internationalTop: "International",
+    internationalBottom: "travel",
+    international: "Cruises and destinations around the world, from the Dominican Republic.",
+    internationalMessage: "Hi, I'm interested in international trips and cruises.",
+    learnMore: "Learn more",
+  },
+};
+
+const Destinations = ({ locale = "es" }: { locale?: Locale }) => {
+  const t = copy[locale];
   return (
     <section className="py-20 px-6 bg-brand-slate" id="destinos">
       <div className="max-w-7xl mx-auto">
         <div className="mb-12">
           <p className="text-brand-teal text-xs font-bold tracking-[0.2em] uppercase mb-2">
-            Destinos Estrella
+            {t.eyebrow}
           </p>
           <h2 className="text-3xl md:text-[2.75rem] font-extrabold text-brand-navy font-montserrat tracking-tight">
-            Explora lo inexplorado
+            {t.title}
           </h2>
         </div>
 
@@ -37,19 +80,19 @@ const Destinations = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
             <div className="absolute bottom-0 left-0 p-8">
               <span className="bg-brand-teal text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3 inline-block">
-                Más popular
+                {t.popular}
               </span>
               <h3 className="text-3xl font-extrabold text-white font-montserrat tracking-tight">
                 Punta Cana
               </h3>
               <p className="text-white/80 text-sm mt-2 max-w-md">
-                El destino ideal para playas de arena blanca y resorts todo incluido de primera categoría.
+                {t.puntaCana}
               </p>
               <Link
-                href="/destinos/punta-cana"
+                href={localizePath("/destinos/punta-cana", locale)}
                 className="mt-4 inline-flex bg-white text-brand-navy text-xs font-bold px-6 py-2 rounded-full uppercase tracking-wider hover:bg-brand-teal hover:text-white transition-colors"
               >
-                Descubrir
+                {t.discover}
               </Link>
             </div>
           </motion.div>
@@ -74,13 +117,13 @@ const Destinations = () => {
                 Samaná
               </h3>
               <p className="text-white/80 text-xs mt-1">
-                Santuario de ballenas y naturaleza.
+                {t.samana}
               </p>
               <Link
-                href="/destinos/samana"
+                href={localizePath("/destinos/samana", locale)}
                 className="mt-3 inline-flex text-[10px] font-bold uppercase tracking-widest text-brand-cyan hover:text-white"
               >
-                Ver destino
+                {t.viewDestination}
               </Link>
             </div>
           </motion.div>
@@ -105,13 +148,13 @@ const Destinations = () => {
                 Bayahibe
               </h3>
               <p className="text-white/80 text-xs mt-1">
-                Aguas cristalinas y ambiente sereno.
+                {t.bayahibe}
               </p>
               <Link
-                href="/destinos/bayahibe"
+                href={localizePath("/destinos/bayahibe", locale)}
                 className="mt-3 inline-flex text-[10px] font-bold uppercase tracking-widest text-brand-cyan hover:text-white"
               >
-                Ver destino
+                {t.viewDestination}
               </Link>
             </div>
           </motion.div>
@@ -137,13 +180,14 @@ const Destinations = () => {
                   Puerto Plata
                 </h3>
                 <p className="text-white/80 text-sm mt-1">
-                  Cultura, teleférico y encanto colonial.
+                  {t.puertoPlata}
                 </p>
               </div>
               <button
                 onClick={() =>
-                  openWhatsApp("Hola, me interesa obtener información sobre viajes a Puerto Plata.", "destinos")
+                  openWhatsApp(t.puertoPlataMessage, "destinos")
                 }
+                aria-label={t.puertoPlataAria}
                 className="text-brand-teal hover:text-white transition-colors"
               >
                 <ArrowRight size={24} />
@@ -166,20 +210,20 @@ const Destinations = () => {
               </svg>
             </div>
             <h3 className="text-2xl font-extrabold text-white font-montserrat leading-tight mb-3 relative z-10 tracking-tight">
-              Viajes
+              {t.internationalTop}
               <br />
-              internacionales
+              {t.internationalBottom}
             </h3>
             <p className="text-white/80 text-xs mb-6 relative z-10">
-              Cruceros y destinos globales desde Fantino para el mundo.
+              {t.international}
             </p>
             <button
               onClick={() =>
-                openWhatsApp("Hola, me interesan las opciones de viajes internacionales y cruceros.", "destinos")
+                openWhatsApp(t.internationalMessage, "destinos")
               }
               className="bg-white text-brand-teal text-[10px] font-bold px-4 py-2 rounded-full uppercase tracking-wider self-start relative z-10 hover:bg-brand-navy hover:text-white transition-colors"
             >
-              Conocer más
+              {t.learnMore}
             </button>
           </motion.div>
         </div>

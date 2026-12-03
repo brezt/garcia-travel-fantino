@@ -1,6 +1,7 @@
 import { getSiteUrl, siteConfig } from "@/lib/site";
-import { aboutIntro, services } from "@/lib/about";
+import { aboutCopy } from "@/lib/about";
 import { isExpired, resolveContentImageUrl, type ContentPage } from "@/lib/travel-content";
+import { localizePath, schemaLang, type Locale } from "@/i18n/config";
 
 /** Identificadores estables para enlazar las entidades entre páginas. */
 export const ORGANIZATION_ID = getSiteUrl("/#travel-agency");
@@ -10,7 +11,7 @@ export const WEBSITE_ID = getSiteUrl("/#website");
  * Ficha de la agencia (schema.org TravelAgency). Solo lleva datos reales que ya
  * están en la web: faltan dirección exacta, código postal, horario y coordenadas.
  */
-export const getOrganizationJsonLd = () => ({
+export const getOrganizationJsonLd = (locale: Locale = "es") => ({
   // "Organization" explícito porque algunos analizadores no reconocen TravelAgency como subtipo.
   "@type": ["TravelAgency", "Organization"],
   "@id": ORGANIZATION_ID,
@@ -18,8 +19,8 @@ export const getOrganizationJsonLd = () => ({
   // Formas en que la gente busca la agencia (con tilde, sin "Fantino").
   alternateName: ["Agencia de Viaje García Travel Fantino", "García Travel Fantino", "Garcia Travel", "García Travel"],
   legalName: siteConfig.legalName,
-  description: siteConfig.description,
-  disambiguatingDescription: aboutIntro,
+  description: locale === "en" ? siteConfig.descriptionEn : siteConfig.description,
+  disambiguatingDescription: aboutCopy[locale].intro,
   url: getSiteUrl(),
   logo: {
     "@type": "ImageObject",
@@ -48,7 +49,7 @@ export const getOrganizationJsonLd = () => ({
     },
   ],
   areaServed: [
-    { "@type": "Country", name: "República Dominicana" },
+    { "@type": "Country", name: locale === "en" ? "Dominican Republic" : "República Dominicana" },
     { "@type": "City", name: siteConfig.address.locality },
   ],
   knowsLanguage: "es",
@@ -61,7 +62,7 @@ export const getOrganizationJsonLd = () => ({
       contactType: "customer service",
       areaServed: "DO",
       availableLanguage: ["es"],
-      url: getSiteUrl("/contacto"),
+      url: getSiteUrl(localizePath("/contacto", locale)),
     },
     {
       "@type": "ContactPoint",
@@ -83,40 +84,42 @@ export const getOrganizationJsonLd = () => ({
   ],
   hasOfferCatalog: {
     "@type": "OfferCatalog",
-    name: "Servicios de viaje",
-    itemListElement: services.map((service) => ({
+    name: locale === "en" ? "Travel services" : "Servicios de viaje",
+    itemListElement: aboutCopy[locale].services.map((service) => ({
       "@type": "Offer",
       itemOffered: { "@type": "Service", name: service },
     })),
   },
-  publishingPrinciples: getSiteUrl("/terminos"),
+  publishingPrinciples: getSiteUrl(localizePath("/terminos", locale)),
 });
 
-export const getWebSiteJsonLd = () => ({
+export const getWebSiteJsonLd = (locale: Locale = "es") => ({
   "@type": "WebSite",
   "@id": WEBSITE_ID,
   name: siteConfig.name,
   url: getSiteUrl(),
-  description: siteConfig.description,
-  inLanguage: "es-DO",
+  description: locale === "en" ? siteConfig.descriptionEn : siteConfig.description,
+  // La web está en español y en inglés (/en).
+  inLanguage: [schemaLang.es, schemaLang.en],
   publisher: { "@id": ORGANIZATION_ID },
 });
 
 /** JSON-LD común a todas las páginas: la agencia y el sitio web. */
-export const getSiteJsonLd = () => ({
+export const getSiteJsonLd = (locale: Locale = "es") => ({
   "@context": "https://schema.org",
-  "@graph": [getOrganizationJsonLd(), getWebSiteJsonLd()],
+  "@graph": [getOrganizationJsonLd(locale), getWebSiteJsonLd(locale)],
 });
 
 export type Crumb = { name: string; path: string };
 
-export const getBreadcrumbJsonLd = (crumbs: Crumb[]) => ({
+/** Migas de pan. Las rutas se dan en español y se traducen solas. */
+export const getBreadcrumbJsonLd = (crumbs: Crumb[], locale: Locale = "es") => ({
   "@type": "BreadcrumbList",
-  itemListElement: [{ name: "Inicio", path: "/" }, ...crumbs].map((crumb, index) => ({
+  itemListElement: [{ name: locale === "en" ? "Home" : "Inicio", path: "/" }, ...crumbs].map((crumb, index) => ({
     "@type": "ListItem",
     position: index + 1,
     name: crumb.name,
-    item: getSiteUrl(crumb.path),
+    item: getSiteUrl(localizePath(crumb.path, locale)),
   })),
 });
 
@@ -125,21 +128,22 @@ export const getPageJsonLd = (
   type: "AboutPage" | "ContactPage" | "WebPage" | "CollectionPage",
   name: string,
   path: string,
-  description?: string
+  description?: string,
+  locale: Locale = "es"
 ) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": type,
-      "@id": getSiteUrl(`${path}#webpage`),
+      "@id": getSiteUrl(`${localizePath(path, locale)}#webpage`),
       name,
       description,
-      url: getSiteUrl(path),
-      inLanguage: "es-DO",
+      url: getSiteUrl(localizePath(path, locale)),
+      inLanguage: schemaLang[locale],
       isPartOf: { "@id": WEBSITE_ID },
       about: { "@id": ORGANIZATION_ID },
     },
-    getBreadcrumbJsonLd([{ name, path }]),
+    getBreadcrumbJsonLd([{ name, path }], locale),
   ],
 });
 
@@ -151,13 +155,14 @@ const parsePrice = (price?: string) => {
   return currency && amount ? { price: amount, priceCurrency: currency } : undefined;
 };
 
-export const getContentPath = (page: ContentPage) =>
-  page.type === "package" ? `/paquetes/${page.slug}` : `/destinos/${page.slug}`;
+/** Dirección de un destino o paquete (en español por defecto). */
+export const getContentPath = (page: ContentPage, locale: Locale = "es") =>
+  localizePath(page.type === "package" ? `/paquetes/${page.slug}` : `/destinos/${page.slug}`, locale);
 
 /** Paquete (TouristTrip + Offer) o destino (TouristDestination), con migas y preguntas frecuentes. */
-export const getContentJsonLd = (page: ContentPage) => {
+export const getContentJsonLd = (page: ContentPage, locale: Locale = "es") => {
   const path = getContentPath(page);
-  const url = getSiteUrl(path);
+  const url = getSiteUrl(localizePath(path, locale));
   const image = resolveContentImageUrl(page.heroImage);
   const parsedPrice = parsePrice(page.price);
 
@@ -170,6 +175,7 @@ export const getContentJsonLd = (page: ContentPage) => {
           description: page.description,
           url,
           image,
+          inLanguage: schemaLang[locale],
           ...(page.location ? { itinerary: { "@type": "Place", name: page.location } } : {}),
           provider: { "@id": ORGANIZATION_ID },
           offers: {
@@ -191,6 +197,7 @@ export const getContentJsonLd = (page: ContentPage) => {
           description: page.description,
           url,
           image,
+          inLanguage: schemaLang[locale],
           ...(page.location ? { containedInPlace: { "@type": "Place", name: page.location } } : {}),
           ...(page.highlights.length > 0
             ? {
@@ -207,18 +214,25 @@ export const getContentJsonLd = (page: ContentPage) => {
     "@context": "https://schema.org",
     "@graph": [
       main,
-      getBreadcrumbJsonLd([
-        {
-          name: page.type === "package" ? "Paquetes" : "Destinos",
-          path: page.type === "package" ? "/paquetes" : "/destinos",
-        },
-        { name: page.shortTitle, path },
-      ]),
+      getBreadcrumbJsonLd(
+        [
+          {
+            name:
+              page.type === "package"
+                ? locale === "en" ? "Packages" : "Paquetes"
+                : locale === "en" ? "Destinations" : "Destinos",
+            path: page.type === "package" ? "/paquetes" : "/destinos",
+          },
+          { name: page.shortTitle, path },
+        ],
+        locale
+      ),
       ...(page.faq.length > 0
         ? [
             {
               "@type": "FAQPage",
               "@id": `${url}#faq`,
+              inLanguage: schemaLang[locale],
               mainEntity: page.faq.map((item) => ({
                 "@type": "Question",
                 name: item.question,
@@ -232,45 +246,55 @@ export const getContentJsonLd = (page: ContentPage) => {
 };
 
 /** Portada: la página y la lista de destinos y promociones que muestra. */
-export const getHomeJsonLd = (pages: ContentPage[]) => ({
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebPage",
-      "@id": getSiteUrl("/#webpage"),
-      name: siteConfig.name,
-      description: siteConfig.description,
-      url: getSiteUrl(),
-      inLanguage: "es-DO",
-      isPartOf: { "@id": WEBSITE_ID },
-      about: { "@id": ORGANIZATION_ID },
-      mainEntity: { "@id": getSiteUrl("/#destinos-y-promociones") },
-    },
-    {
-      "@type": "ItemList",
-      "@id": getSiteUrl("/#destinos-y-promociones"),
-      name: "Destinos y promociones",
-      itemListElement: pages.map((page, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: page.title,
-        url: getSiteUrl(getContentPath(page)),
-      })),
-    },
-  ],
-});
+export const getHomeJsonLd = (pages: ContentPage[], locale: Locale = "es") => {
+  const home = localizePath("/", locale);
+  const listId = getSiteUrl(`${home}#destinos-y-promociones`);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": getSiteUrl(`${home}#webpage`),
+        name: siteConfig.name,
+        description: locale === "en" ? siteConfig.descriptionEn : siteConfig.description,
+        url: getSiteUrl(home),
+        inLanguage: schemaLang[locale],
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORGANIZATION_ID },
+        mainEntity: { "@id": listId },
+      },
+      {
+        "@type": "ItemList",
+        "@id": listId,
+        name: locale === "en" ? "Destinations and travel deals" : "Destinos y promociones",
+        itemListElement: pages.map((page, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: page.title,
+          url: getSiteUrl(getContentPath(page, locale)),
+        })),
+      },
+    ],
+  };
+};
 
 /** Página de listado (/destinos o /paquetes): la colección, sus elementos y las migas. */
-export const getListJsonLd = (name: string, path: string, description: string, pages: ContentPage[]) => ({
+export const getListJsonLd = (
+  name: string,
+  path: string,
+  description: string,
+  pages: ContentPage[],
+  locale: Locale = "es"
+) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "CollectionPage",
-      "@id": getSiteUrl(`${path}#webpage`),
+      "@id": getSiteUrl(`${localizePath(path, locale)}#webpage`),
       name,
       description,
-      url: getSiteUrl(path),
-      inLanguage: "es-DO",
+      url: getSiteUrl(localizePath(path, locale)),
+      inLanguage: schemaLang[locale],
       isPartOf: { "@id": WEBSITE_ID },
       about: { "@id": ORGANIZATION_ID },
       mainEntity: {
@@ -279,10 +303,10 @@ export const getListJsonLd = (name: string, path: string, description: string, p
           "@type": "ListItem",
           position: index + 1,
           name: page.title,
-          url: getSiteUrl(getContentPath(page)),
+          url: getSiteUrl(getContentPath(page, locale)),
         })),
       },
     },
-    getBreadcrumbJsonLd([{ name, path }]),
+    getBreadcrumbJsonLd([{ name, path }], locale),
   ],
 });

@@ -19,3 +19,28 @@ export const services = [
   "Traslados",
   "Seguros de viaje",
 ];
+
+/** Los mismos textos en inglés para /en. */
+export const aboutEn = {
+  intro:
+    "At Garcia Travel Fantino we don't just sell tickets or book hotels. We design tailor-made trips and give you direct, personal advice at every step, so you don't have to worry about a thing.",
+  mission:
+    "To offer a unique, reliable and honest service of the highest quality to all our clients, designing travel and stay plans with a well-trained team and exceeding the expectations of every traveler.",
+  vision:
+    "To be a travel agency recognized nationally and internationally for the trust and security we offer, providing the best services and a unique tourism experience that leaves our clients fully satisfied.",
+  values: ["Service", "Commitment", "Ethics", "Innovation", "Honesty", "Quality", "Reliability"],
+  services: [
+    "Domestic and international flights",
+    "Hotels and all-inclusive resorts",
+    "Vacation packages",
+    "Excursions",
+    "Cruises",
+    "Airport transfers",
+    "Travel insurance",
+  ],
+};
+
+export const aboutCopy = {
+  es: { intro: aboutIntro, mission, vision, values, services },
+  en: aboutEn,
+} as const;

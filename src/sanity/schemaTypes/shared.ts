@@ -124,3 +124,51 @@ export const contentFields = [
     rows: 3,
   }),
 ];
+
+const englishHelp =
+  "Textos para la versión en inglés de la web (/en). Si dejas el título o el resumen vacíos, la página en inglés muestra el texto en español y Google no la indexa.";
+
+/** Bloque «Versión en inglés» para destinos y paquetes. `promo` añade fechas y precio. */
+export const englishContentField = ({ promo = false } = {}) =>
+  defineField({
+    name: "en",
+    title: "Versión en inglés",
+    description: englishHelp,
+    type: "object",
+    options: { collapsible: true, collapsed: true },
+    fields: [
+      defineField({ name: "title", title: "Title (título en inglés)", type: "string" }),
+      defineField({ name: "shortTitle", title: "Short title (título corto)", type: "string" }),
+      defineField({ name: "eyebrow", title: "Eyebrow (etiqueta superior)", type: "string" }),
+      defineField({ name: "location", title: "Location (ubicación)", type: "string" }),
+      defineField({
+        name: "description",
+        title: "Summary (resumen)",
+        description: "One or two sentences for Google and social media.",
+        type: "text",
+        rows: 3,
+        validation: (rule) => rule.max(300),
+      }),
+      defineField({ name: "imageAlt", title: "Photo description (texto alternativo de la foto)", type: "string" }),
+      ...(promo
+        ? [
+            defineField({ name: "duration", title: "Travel dates (fechas del viaje)", description: "Example: August 7 to 11, 2026", type: "string" }),
+            defineField({ name: "price", title: "Price (precio)", description: "Example: USD 850 per person (double room)", type: "string" }),
+          ]
+        : []),
+      defineField({
+        name: "highlights",
+        title: "Highlights (puntos destacados)",
+        type: "array",
+        of: [defineArrayMember({ type: "string" })],
+      }),
+      { ...sectionsField, title: "Text blocks (bloques de texto)" },
+      { ...faqField, title: "FAQ (preguntas frecuentes)" },
+      defineField({
+        name: "whatsappMessage",
+        title: "WhatsApp message (mensaje de WhatsApp)",
+        type: "text",
+        rows: 3,
+      }),
+    ],
+  });

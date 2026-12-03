@@ -4,6 +4,28 @@ import React from "react";
 import { Mail, Palmtree, Plane } from "lucide-react";
 import { motion } from "motion/react";
 import { openWhatsApp } from "@/lib/whatsapp";
+import type { Locale } from "@/i18n/config";
+
+const es = {
+  eyebrow: "Cotización sin compromiso",
+  title: "¿Listo para tu próxima aventura?",
+  text: "Cuéntanos a dónde quieres ir y un asesor de Garcia Travel Fantino te prepara una propuesta a tu medida.",
+  message: "Hola Garcia Travel, quiero una cotización personalizada para mi próximo viaje.",
+  whatsapp: "Escribir por WhatsApp",
+  form: "Completar formulario",
+};
+
+const copy: Record<Locale, typeof es> = {
+  es,
+  en: {
+    eyebrow: "Free, no-obligation quote",
+    title: "Ready for your next adventure?",
+    text: "Tell us where you want to go and a Garcia Travel Fantino advisor will put together a proposal just for you.",
+    message: "Hi Garcia Travel, I'd like a personalized quote for my next trip.",
+    whatsapp: "Message us on WhatsApp",
+    form: "Fill out the form",
+  },
+};
 
 const WhatsAppIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-current">
@@ -12,7 +34,8 @@ const WhatsAppIcon = () => (
 );
 
 /** Franja turquesa de llamada a la acción: invita a escribir por WhatsApp o a ir al formulario. */
-const CTA = () => {
+const CTA = ({ locale = "es" }: { locale?: Locale }) => {
+  const t = copy[locale];
   return (
     <section className="px-6 py-16 md:py-20">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-teal via-brand-teal to-[#0a8f91] px-6 py-14 text-center shadow-xl shadow-brand-teal/20 md:px-16 md:py-20">
@@ -22,7 +45,7 @@ const CTA = () => {
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-brand-turquoise/25 blur-3xl" />
 
         <div className="relative z-10 mx-auto max-w-3xl">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-brand-gold">Cotización sin compromiso</p>
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-brand-gold">{t.eyebrow}</p>
           <motion.h2
             data-reveal
             initial={{ opacity: 0, y: 16 }}
@@ -30,7 +53,7 @@ const CTA = () => {
             viewport={{ once: true }}
             className="mb-5 font-montserrat text-3xl font-extrabold tracking-tight text-white md:text-5xl"
           >
-            ¿Listo para tu próxima aventura?
+            {t.title}
           </motion.h2>
           <motion.p
             data-reveal
@@ -40,7 +63,7 @@ const CTA = () => {
             transition={{ delay: 0.1 }}
             className="mx-auto mb-10 max-w-2xl font-inter text-base text-white/85 md:text-lg"
           >
-            Cuéntanos a dónde quieres ir y un asesor de Garcia Travel Fantino te prepara una propuesta a tu medida.
+            {t.text}
           </motion.p>
           <motion.div
             data-reveal
@@ -52,18 +75,18 @@ const CTA = () => {
           >
             <button
               type="button"
-              onClick={() => openWhatsApp("Hola Garcia Travel, quiero una cotización personalizada para mi próximo viaje.", "cta")}
+              onClick={() => openWhatsApp(t.message, "cta")}
               className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#25D366] px-6 py-4 text-sm font-bold uppercase tracking-wider sm:px-8 sm:tracking-widest text-white shadow-lg shadow-black/15 transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-teal sm:w-auto"
             >
               <WhatsAppIcon />
-              Escribir por WhatsApp
+              {t.whatsapp}
             </button>
             <a
               href="#contacto"
               className="inline-flex w-full items-center justify-center gap-3 rounded-full border-2 border-white/80 px-6 py-4 text-sm font-bold uppercase tracking-wider sm:px-8 sm:tracking-widest text-white transition-colors duration-300 hover:bg-white hover:text-brand-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-teal sm:w-auto"
             >
               <Mail size={18} aria-hidden="true" />
-              Completar formulario
+              {t.form}
             </a>
           </motion.div>
         </div>

@@ -3,6 +3,8 @@ export const siteConfig = {
   legalName: "Garcia Travel Fantino",
   description:
     "Agencia de viajes en Fantino, República Dominicana. Cotiza vuelos, hoteles, excursiones, cruceros y paquetes turísticos a Punta Cana, Samaná, Bayahibe y destinos internacionales con asesoría personalizada.",
+  descriptionEn:
+    "Travel agency in Fantino, Dominican Republic. Get quotes for flights, hotels, excursions, cruises and vacation packages to Punta Cana, Samaná, Bayahibe and international destinations, with personal advice from a local team.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://garciatravelfantino.com",
   phone: "+1 829 884 6811",
   phoneHref: "+18298846811",
@@ -37,7 +39,7 @@ export const siteConfig = {
  * Fecha (AAAA-MM-DD) del último cambio del contenido fijo de la web (textos que no
  * vienen del panel). Se usa como "lastmod" en el sitemap: actualízala al cambiar textos.
  */
-export const SITE_UPDATED_AT = "2026-11-18";
+export const SITE_UPDATED_AT = "2026-12-03";
 
 export const getSiteUrl = (path = "/") => {
   const baseUrl = siteConfig.url.replace(/\/$/, "");

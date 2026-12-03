@@ -1,6 +1,6 @@
 import { Plane } from "lucide-react";
 import { defineField, defineType } from "sanity";
-import { contentFields, documentsField, imageWithAlt } from "./shared";
+import { contentFields, documentsField, englishContentField, imageWithAlt } from "./shared";
 
 export const paquete = defineType({
   name: "paquete",
@@ -10,6 +10,7 @@ export const paquete = defineType({
   groups: [
     { name: "promo", title: "Promoción", default: true },
     { name: "contenido", title: "Contenido" },
+    { name: "ingles", title: "Inglés" },
   ],
   fields: [
     ...contentFields.map((field) => ({ ...field, group: "contenido" })),
@@ -44,6 +45,7 @@ export const paquete = defineType({
     }),
     { ...imageWithAlt("promoImage", "Flyer de la promoción", "Imagen horizontal que se muestra grande en la portada. Si no hay, se usa la foto principal."), group: "promo" },
     { ...documentsField, group: "promo" },
+    { ...englishContentField({ promo: true }), group: "ingles" },
   ],
   orderings: [
     { title: "Vence primero", name: "validUntilAsc", by: [{ field: "validUntil", direction: "asc" }] },

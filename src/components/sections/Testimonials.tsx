@@ -7,6 +7,29 @@ import { cn } from "@/lib/utils";
 import type { Testimonial } from "@/lib/cms";
 import type { GoogleReviews } from "@/lib/google-reviews";
 import { siteConfig } from "@/lib/site";
+import { commonCopy } from "@/i18n/common";
+import type { Locale } from "@/i18n/config";
+
+const es = {
+  stars: (rating: number) => `${rating} de 5 estrellas`,
+  googleReview: "Reseña en Google",
+  title: "Voces de nuestros viajeros",
+  reviewsOnGoogle: "reseñas en Google",
+  seeAll: "Ver todas las reseñas en Google",
+  decimal: ",",
+};
+
+const copy: Record<Locale, typeof es> = {
+  es,
+  en: {
+    stars: (rating: number) => `${rating} out of 5 stars`,
+    googleReview: "Google review",
+    title: "What our travelers say",
+    reviewsOnGoogle: "reviews on Google",
+    seeAll: "See all reviews on Google",
+    decimal: ".",
+  },
+};
 
 const GoogleLogo = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 48 48" aria-hidden="true" className={className}>
@@ -17,8 +40,8 @@ const GoogleLogo = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const Stars = ({ rating, size = 16 }: { rating: number; size?: number }) => (
-  <div className="flex gap-1" aria-label={`${rating} de 5 estrellas`}>
+const Stars = ({ rating, size = 16, locale = "es" }: { rating: number; size?: number; locale?: Locale }) => (
+  <div className="flex gap-1" aria-label={copy[locale].stars(rating)}>
     {[1, 2, 3, 4, 5].map((star) => (
       <Star key={star} size={size} aria-hidden="true" className={cn(star <= Math.round(rating) ? "fill-current text-brand-gold" : "text-brand-navy/20")} />
     ))}
@@ -35,11 +58,20 @@ type Card = {
   url?: string;
 };
 
-const Testimonials = ({ testimonials, google }: { testimonials: Testimonial[]; google?: GoogleReviews | null }) => {
+const Testimonials = ({
+  testimonials,
+  google,
+  locale = "es",
+}: {
+  testimonials: Testimonial[];
+  google?: GoogleReviews | null;
+  locale?: Locale;
+}) => {
+  const t = copy[locale];
   const cards: Card[] = google
     ? google.reviews.slice(0, 5).map((review, index) => ({
         name: review.author,
-        subtitle: review.when ? `Reseña en Google · ${review.when}` : "Reseña en Google",
+        subtitle: review.when ? `${t.googleReview} · ${review.when}` : t.googleReview,
         content: review.text,
         rating: review.rating,
         highlight: index === 1,
@@ -60,7 +92,7 @@ const Testimonials = ({ testimonials, google }: { testimonials: Testimonial[]; g
     <section className="py-24 px-6 bg-brand-slate" id="testimonios">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-[2.75rem] font-extrabold text-brand-navy font-montserrat tracking-tight">Voces de nuestros viajeros</h2>
+          <h2 className="text-3xl md:text-[2.75rem] font-extrabold text-brand-navy font-montserrat tracking-tight">{t.title}</h2>
           {google ? (
             <a
               href={allReviewsUrl}
@@ -69,16 +101,16 @@ const Testimonials = ({ testimonials, google }: { testimonials: Testimonial[]; g
               className="mt-6 inline-flex items-center gap-3 rounded-full bg-white px-5 py-3 shadow-sm transition-shadow hover:shadow-md"
             >
               <GoogleLogo className="h-6 w-6" />
-              <span className="font-montserrat text-xl font-extrabold text-brand-navy">{google.rating.toFixed(1).replace(".", ",")}</span>
-              <Stars rating={google.rating} size={18} />
-              <span className="text-sm text-brand-navy/60">{google.total} reseñas en Google</span>
+              <span className="font-montserrat text-xl font-extrabold text-brand-navy">{google.rating.toFixed(1).replace(".", t.decimal)}</span>
+              <Stars rating={google.rating} size={18} locale={locale} />
+              <span className="text-sm text-brand-navy/60">{google.total} {t.reviewsOnGoogle}</span>
             </a>
           ) : null}
         </div>
         <div className="flex flex-wrap justify-center items-center gap-8">
           {cards.map((card, index) => (
             <motion.div key={card.name + index} data-reveal initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1 }} className={cn("w-full md:w-[calc((100%-4rem)/3)] rounded-3xl p-8 flex flex-col shadow-xl transition-transform hover:-translate-y-2", card.highlight ? "bg-brand-teal text-white md:scale-110 z-10 py-12" : "bg-white text-brand-navy")}>
-              <div className="mb-6"><Stars rating={card.rating} /></div>
+              <div className="mb-6"><Stars rating={card.rating} locale={locale} /></div>
               <p className={cn("text-sm mb-8 font-inter italic leading-relaxed flex-1 line-clamp-[8]", card.highlight ? "text-white/90 font-medium" : "text-brand-navy/70")}>&ldquo;{card.content}&rdquo;</p>
               <div className="flex items-center gap-4">
                 {card.photo ? (
@@ -108,7 +140,7 @@ const Testimonials = ({ testimonials, google }: { testimonials: Testimonial[]; g
             className="inline-flex w-full max-w-xs items-center justify-center gap-3 rounded-full bg-white px-7 py-4 sm:w-auto sm:max-w-none text-sm font-bold text-brand-navy shadow-sm transition-shadow hover:shadow-md"
           >
             <GoogleLogo className="h-5 w-5" />
-            Ver todas las reseñas en Google
+            {t.seeAll}
           </a>
           <a
             href={siteConfig.reviewUrl}
@@ -117,7 +149,7 @@ const Testimonials = ({ testimonials, google }: { testimonials: Testimonial[]; g
             className="inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-full border-2 sm:w-auto sm:max-w-none border-brand-teal px-7 py-4 text-sm font-bold text-brand-teal transition-colors hover:bg-brand-teal hover:text-white"
           >
             <Star size={16} aria-hidden="true" />
-            Déjanos tu reseña
+            {commonCopy[locale].leaveReview}
           </a>
         </div>
       </div>

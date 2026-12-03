@@ -24,6 +24,8 @@ export type HotelSearch = {
   adults: number;
   children: number;
   rooms: number;
+  /** Idioma de Booking.com (el de la web). */
+  lang?: "es" | "en";
 };
 
 export const buildBookingSearchUrl = (search: HotelSearch) => {
@@ -32,7 +34,7 @@ export const buildBookingSearchUrl = (search: HotelSearch) => {
     group_adults: String(search.adults),
     group_children: String(search.children),
     no_rooms: String(search.rooms),
-    lang: "es",
+    lang: search.lang === "en" ? "en-us" : "es",
     selected_currency: "USD",
   });
 
@@ -43,7 +45,7 @@ export const buildBookingSearchUrl = (search: HotelSearch) => {
     params.set("aid", affiliate);
   }
 
-  const bookingUrl = `https://www.booking.com/searchresults.es.html?${params.toString()}`;
+  const bookingUrl = `https://www.booking.com/searchresults.${search.lang === "en" ? "en-us" : "es"}.html?${params.toString()}`;
 
   if (/^https:\/\//.test(affiliate) && affiliate.endsWith("url=")) {
     return `${affiliate}${encodeURIComponent(bookingUrl)}`;

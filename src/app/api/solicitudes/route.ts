@@ -67,7 +67,9 @@ export async function POST(request: NextRequest) {
     return Response.json({ saved: false, message: "Faltan nombre y un teléfono o email" }, { status: 400 });
   }
 
-  const origen = body.origen === "buscador" ? "Buscador de viajes" : "Formulario de contacto";
+  const origen =
+    (body.origen === "buscador" ? "Buscador de viajes" : "Formulario de contacto") +
+    (body.idioma === "en" ? " (web en inglés)" : "");
 
   const client = createClient({ projectId, dataset, apiVersion, token, useCdn: false });
 
