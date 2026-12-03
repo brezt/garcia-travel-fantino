@@ -8,20 +8,49 @@ import { CalendarDays, Check, MapPin, MessageCircle, Plane, Sparkles, Sprout } f
 import { motion } from "motion/react";
 import { openWhatsApp } from "@/lib/whatsapp";
 import type { ContentPage } from "@/lib/travel-content";
+import { getContentPath } from "@/lib/structured-data";
+import type { Locale } from "@/i18n/config";
 
 type FeaturedPromotionProps = {
   promo: ContentPage;
+  locale?: Locale;
 };
 
-const FeaturedPromotion = ({ promo }: FeaturedPromotionProps) => {
+const es = {
+  destination: "Destino",
+  date: "Fecha",
+  rate: "Tarifa",
+  eyebrow: "Promoción destacada",
+  details: "Ver detalles",
+  bookAria: (title: string) => `Asegurar cupo por WhatsApp para ${title}`,
+  book: "Asegurar mi cupo",
+  includes: "Qué incluye",
+};
+
+const copy: Record<Locale, typeof es> = {
+  es,
+  en: {
+    destination: "Destination",
+    date: "Dates",
+    rate: "Price",
+    eyebrow: "Featured deal",
+    details: "View details",
+    bookAria: (title: string) => `Book your spot for ${title} on WhatsApp`,
+    book: "Book my spot",
+    includes: "What's included",
+  },
+};
+
+const FeaturedPromotion = ({ promo, locale = "es" }: FeaturedPromotionProps) => {
+  const t = copy[locale];
   const handlePromoClick = () => {
     openWhatsApp(promo.whatsappMessage, "promocion");
   };
   const [intro, ...moreSections] = promo.sections;
   const facts = [
-    { Icon: MapPin, label: "Destino", value: promo.location },
-    { Icon: CalendarDays, label: "Fecha", value: promo.duration },
-    { Icon: Plane, label: "Tarifa", value: promo.price },
+    { Icon: MapPin, label: t.destination, value: promo.location },
+    { Icon: CalendarDays, label: t.date, value: promo.duration },
+    { Icon: Plane, label: t.rate, value: promo.price },
   ].filter((fact) => fact.value);
 
   return (
@@ -30,7 +59,7 @@ const FeaturedPromotion = ({ promo }: FeaturedPromotionProps) => {
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">
-              Promoción destacada
+              {t.eyebrow}
             </p>
             <h2 className="font-montserrat text-3xl font-extrabold leading-tight text-brand-navy md:text-[2.75rem] tracking-tight">
               {promo.title}
@@ -38,18 +67,18 @@ const FeaturedPromotion = ({ promo }: FeaturedPromotionProps) => {
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
-              href={`/paquetes/${promo.slug}`}
+              href={getContentPath(promo, locale)}
               className="inline-flex items-center justify-center rounded-full bg-white px-7 py-4 text-xs font-bold uppercase tracking-widest text-brand-navy shadow-sm transition-colors hover:bg-brand-cyan"
             >
-              Ver detalles
+              {t.details}
             </Link>
             <button
               onClick={handlePromoClick}
-              aria-label={`Asegurar cupo por WhatsApp para ${promo.title}`}
+              aria-label={t.bookAria(promo.title)}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-teal px-7 py-4 text-xs font-bold uppercase tracking-widest text-white shadow-lg shadow-brand-teal/20 transition-colors hover:bg-brand-navy"
             >
               <MessageCircle size={18} />
-              Asegurar mi cupo
+              {t.book}
             </button>
           </div>
         </div>
@@ -105,7 +134,7 @@ const FeaturedPromotion = ({ promo }: FeaturedPromotionProps) => {
             <div>
               <div className="mb-6 flex items-center gap-3">
                 <Sparkles className="text-brand-gold" size={24} />
-                <h3 className="font-montserrat text-2xl font-extrabold text-brand-navy tracking-tight">Qué incluye</h3>
+                <h3 className="font-montserrat text-2xl font-extrabold text-brand-navy tracking-tight">{t.includes}</h3>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {promo.highlights.map((text) => (

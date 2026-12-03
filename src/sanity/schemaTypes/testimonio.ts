@@ -17,6 +17,17 @@ export const testimonio = defineType({
       initialValue: false,
     }),
     defineField({
+      name: "en",
+      title: "Versión en inglés",
+      description: "Traducción para la web en inglés. Si la dejas vacía, se muestra la opinión original.",
+      type: "object",
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        defineField({ name: "trip", title: "Trip (viaje)", description: "Example: Trip to Punta Cana", type: "string" }),
+        defineField({ name: "content", title: "Review (opinión)", type: "text", rows: 4 }),
+      ],
+    }),
+    defineField({
       name: "order",
       title: "Orden",
       description: "Los números más bajos salen primero. En la portada se muestran tres.",

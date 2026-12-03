@@ -1,5 +1,7 @@
 export type Solicitud = {
   origen: "formulario" | "buscador";
+  /** Idioma de la web desde la que se envió (para saber si responder en inglés). */
+  idioma?: "es" | "en";
   nombre?: string;
   telefono?: string;
   email?: string;

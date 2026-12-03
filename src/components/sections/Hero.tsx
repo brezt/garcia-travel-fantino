@@ -7,6 +7,36 @@ import { openWhatsApp } from "@/lib/whatsapp";
 import { MapPinned, Palmtree, Plane } from "lucide-react";
 import { motion } from "motion/react";
 import PlugConnectedIcon from "@/components/ui/plug-connected-icon";
+import type { Locale } from "@/i18n/config";
+
+const es = {
+  imageAlt: "Pareja caminando por una playa tropical",
+  titleTop: "Descubre el",
+  titleBottom: "Mundo",
+  with: "con",
+  subtitle1: "Tu agencia de viajes en Fantino, República Dominicana.",
+  subtitle2: "Vuelos, hoteles y paquetes turísticos diseñados para ti.",
+  badge: "Conexión directa con un asesor",
+  book: "RESERVAR AHORA",
+  bookMessage: "Hola, me gustaría planificar mis vacaciones con ustedes.",
+  destinations: "VER DESTINOS",
+};
+
+const copy: Record<Locale, typeof es> = {
+  es,
+  en: {
+    imageAlt: "Couple walking along a tropical beach",
+    titleTop: "Discover the",
+    titleBottom: "World",
+    with: "with",
+    subtitle1: "Your travel agency in Fantino, Dominican Republic.",
+    subtitle2: "Flights, hotels and vacation packages designed for you.",
+    badge: "Talk directly to a travel advisor",
+    book: "BOOK NOW",
+    bookMessage: "Hi, I'd like to plan my vacation with you.",
+    destinations: "SEE DESTINATIONS",
+  },
+};
 
 const floatingIcons = [
   {
@@ -35,7 +65,8 @@ const floatingIcons = [
   },
 ];
 
-const Hero = () => {
+const Hero = ({ locale = "es" }: { locale?: Locale }) => {
+  const t = copy[locale];
   const [showVideo, setShowVideo] = useState(false);
 
   useEffect(() => {
@@ -53,7 +84,7 @@ const Hero = () => {
       <div className="absolute inset-0 z-0">
         <Image
           src="/images/hero-beach.webp"
-          alt="Pareja caminando por una playa tropical"
+          alt={t.imageAlt}
           fill
           priority
           fetchPriority="high"
@@ -99,12 +130,12 @@ const Hero = () => {
           {/* Todo el lema va dentro del h1 para que Google lea el nombre de la agencia en el título principal. */}
           <h1 className="flex flex-col items-center">
             <span className="text-[2.6rem] sm:text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[0.95] sm:leading-[0.9] font-montserrat tracking-tight shadow-black/10 drop-shadow-xl uppercase">
-              Descubre el <br />
-              Mundo
+              {t.titleTop} <br />
+              {t.titleBottom}
             </span>
             <span className="flex flex-col lg:flex-row items-center lg:gap-4 mt-1 lg:mt-2">
               <span className="font-playfair italic text-4xl sm:text-5xl md:text-7xl text-brand-cyan lowercase leading-none mb-1 lg:mb-0">
-                con
+                {t.with}
               </span>
               <span className="text-[2.6rem] sm:text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[0.95] sm:leading-[0.9] font-montserrat tracking-tight shadow-black/10 drop-shadow-xl uppercase">
                 Garcia Travel
@@ -116,32 +147,32 @@ const Hero = () => {
         <p
           className="hero-rise hero-rise-2 text-lg md:text-xl text-white font-medium mb-10 max-w-2xl drop-shadow-md font-inter"
         >
-          Tu agencia de viajes en Fantino, República Dominicana. <br className="hidden md:block" />
-          Vuelos, hoteles y paquetes turísticos diseñados para ti.
+          {t.subtitle1} <br className="hidden md:block" />
+          {t.subtitle2}
         </p>
 
         <div
           className="hero-rise hero-rise-3 mb-8 inline-flex items-center gap-3 rounded-full border border-white/30 bg-white/15 px-5 py-3 text-xs font-bold uppercase tracking-widest text-white shadow-xl backdrop-blur-md"
         >
           <PlugConnectedIcon size={20} className="text-brand-gold" />
-          Conexión directa con un asesor
+          {t.badge}
         </div>
 
         <div
           className="hero-rise hero-rise-4 flex flex-col sm:flex-row gap-4 z-20"
         >
           <Button
-            onClick={() => openWhatsApp("Hola, me gustaría planificar mis vacaciones con ustedes.", "portada")}
+            onClick={() => openWhatsApp(t.bookMessage, "portada")}
             className="bg-brand-gold text-brand-navy hover:bg-brand-gold/90 rounded-full px-10 py-6 font-bold tracking-widest text-sm shadow-xl shadow-brand-gold/20"
           >
             <PlugConnectedIcon size={18} className="mr-2" />
-            RESERVAR AHORA
+            {t.book}
           </Button>
           <a
             href="#destinos"
             className="inline-flex items-center justify-center whitespace-nowrap bg-white/90 text-brand-navy backdrop-blur-md hover:bg-white rounded-full px-10 py-6 font-bold tracking-widest text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-turquoise focus-visible:ring-offset-2"
           >
-            VER DESTINOS
+            {t.destinations}
           </a>
         </div>
       </div>

@@ -5,6 +5,8 @@ import Footer from "@/components/layout/Footer";
 import ContentCard from "@/components/seo/ContentCard";
 import type { ContentPage } from "@/lib/travel-content";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
+import { commonCopy } from "@/i18n/common";
+import { localizePath, type Locale } from "@/i18n/config";
 
 type ContentListPageProps = {
   eyebrow: string;
@@ -13,20 +15,21 @@ type ContentListPageProps = {
   pages: ContentPage[];
   emptyText: string;
   whatsappMessage: string;
+  locale?: Locale;
 };
 
 /** Página de listado (todos los destinos o todos los paquetes vigentes). */
-const ContentListPage = ({ eyebrow, title, intro, pages, emptyText, whatsappMessage }: ContentListPageProps) => (
+const ContentListPage = ({ eyebrow, title, intro, pages, emptyText, whatsappMessage, locale = "es" }: ContentListPageProps) => (
   <main className="relative bg-brand-slate">
-    <Header />
+    <Header locale={locale} />
     <section className="bg-brand-navy px-6 pb-16 pt-44 md:pt-48">
       <div className="mx-auto max-w-7xl">
         <Link
-          href="/"
+          href={localizePath("/", locale)}
           className="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/70 hover:text-white"
         >
           <ArrowLeft size={16} />
-          Volver al inicio
+          {commonCopy[locale].backHome}
         </Link>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-cyan">{eyebrow}</p>
         <h1 className="mt-2 font-montserrat text-3xl font-extrabold text-white md:text-5xl tracking-tight">{title}</h1>
@@ -38,7 +41,7 @@ const ContentListPage = ({ eyebrow, title, intro, pages, emptyText, whatsappMess
         {pages.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {pages.map((page) => (
-              <ContentCard key={page.slug} page={page} headingLevel="h2" />
+              <ContentCard key={page.slug} page={page} headingLevel="h2" locale={locale} />
             ))}
           </div>
         ) : (
@@ -50,12 +53,12 @@ const ContentListPage = ({ eyebrow, title, intro, pages, emptyText, whatsappMess
             className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-gold px-8 py-4 text-xs font-black uppercase tracking-widest text-brand-navy shadow-lg shadow-brand-gold/25 transition-transform hover:scale-[1.02]"
           >
             <MessageCircle size={18} />
-            ¿Otro destino? Cotiza por WhatsApp
+            {locale === "en" ? "Somewhere else? Get a quote on WhatsApp" : "¿Otro destino? Cotiza por WhatsApp"}
           </a>
         </div>
       </div>
     </section>
-    <Footer />
+    <Footer locale={locale} />
   </main>
 );
 

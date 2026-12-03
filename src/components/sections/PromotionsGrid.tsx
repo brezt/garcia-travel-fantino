@@ -2,25 +2,33 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MapPin } from "lucide-react";
 import type { ContentPage } from "@/lib/travel-content";
+import { getContentPath } from "@/lib/structured-data";
+import type { Locale } from "@/i18n/config";
+
+const copy = {
+  es: { eyebrow: "Salidas vigentes", title: "Promociones", cta: "Ver promoción" },
+  en: { eyebrow: "Upcoming departures", title: "Travel deals", cta: "View deal" },
+};
 
 /** Promociones vigentes que se cargan desde el panel (sin contar la destacada). */
-const PromotionsGrid = ({ promotions }: { promotions: ContentPage[] }) => {
+const PromotionsGrid = ({ promotions, locale = "es" }: { promotions: ContentPage[]; locale?: Locale }) => {
   if (promotions.length === 0) return null;
+  const t = copy[locale];
 
   return (
     <section className="bg-white px-6 py-20" id="promociones">
       <div className="mx-auto max-w-7xl">
         <div className="mb-12">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">Salidas vigentes</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">{t.eyebrow}</p>
           <h2 className="font-montserrat text-3xl font-extrabold text-brand-navy md:text-[2.75rem] tracking-tight">
-            Promociones
+            {t.title}
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {promotions.map((promo) => (
             <Link
               key={promo.slug}
-              href={`/paquetes/${promo.slug}`}
+              href={getContentPath(promo, locale)}
               className="group flex flex-col overflow-hidden rounded-[2rem] border border-brand-slate bg-white shadow-sm transition-shadow hover:shadow-xl"
             >
               <div className="relative h-56 overflow-hidden">
@@ -51,7 +59,7 @@ const PromotionsGrid = ({ promotions }: { promotions: ContentPage[] }) => {
                 </div>
                 <p className="mt-4 line-clamp-3 text-sm leading-6 text-brand-navy/70">{promo.description}</p>
                 <span className="mt-6 inline-flex w-max rounded-full bg-brand-teal px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors group-hover:bg-brand-navy">
-                  Ver promoción
+                  {t.cta}
                 </span>
               </div>
             </Link>

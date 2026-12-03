@@ -8,8 +8,38 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { openWhatsApp } from "@/lib/whatsapp";
 import PlugConnectedIcon from "@/components/ui/plug-connected-icon";
+import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
+import { commonCopy } from "@/i18n/common";
+import { localizePath, type Locale } from "@/i18n/config";
 
-const Header = () => {
+const navCopy: Record<Locale, { name: string; href: string }[]> = {
+  es: [
+    { name: "Inicio", href: "/" },
+    { name: "Destinos", href: "/#destinos" },
+    { name: "Paquetes", href: "/#paquetes" },
+    { name: "Experiencias", href: "/#experiencias" },
+    { name: "Nosotros", href: "/#nosotros" },
+    { name: "Contacto", href: "/#contacto" },
+  ],
+  en: [
+    { name: "Home", href: "/" },
+    { name: "Destinations", href: "/#destinos" },
+    { name: "Packages", href: "/#paquetes" },
+    { name: "Experiences", href: "/#experiencias" },
+    { name: "About", href: "/#nosotros" },
+    { name: "Contact", href: "/#contacto" },
+  ],
+};
+
+type HeaderProps = {
+  locale?: Locale;
+  /** Dirección de esta página en el otro idioma, si no es la equivalente directa. */
+  alternateHref?: string;
+};
+
+const Header = ({ locale = "es", alternateHref }: HeaderProps) => {
+  const quoteLabel = locale === "en" ? "GET A QUOTE" : "COTIZAR";
+  const quoteMessage = commonCopy[locale].quoteMessage;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -30,14 +60,7 @@ const Header = () => {
     };
   }, []);
 
-  const navLinks = [
-    { name: "Inicio", href: "/" },
-    { name: "Destinos", href: "/#destinos" },
-    { name: "Paquetes", href: "/#paquetes" },
-    { name: "Experiencias", href: "/#experiencias" },
-    { name: "Nosotros", href: "/#nosotros" },
-    { name: "Contacto", href: "/#contacto" },
-  ];
+  const navLinks = navCopy[locale].map((link) => ({ ...link, href: localizePath(link.href, locale) }));
 
   return (
     <header
@@ -49,7 +72,7 @@ const Header = () => {
       )}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <Link href="/" className="flex items-center group relative z-50">
+        <Link href={localizePath("/", locale)} className="flex items-center group relative z-50">
           <Image
             // Sobre la foto o el fondo oscuro va el logo con letras blancas; con el menú blanco, el original.
             src={isScrolled ? "/images/logo-garcia-travel-fantino-360.webp" : "/images/logo-garcia-travel-fantino-blanco-360.webp"}
@@ -83,27 +106,49 @@ const Header = () => {
           ))}
         </nav>
 
-        {/* CTA Button */}
-        <div className="hidden lg:block">
+        {/* Idioma y botón de cotizar */}
+        <div className="hidden lg:flex items-center gap-4">
+          <LanguageSwitcher
+            locale={locale}
+            alternateHref={alternateHref}
+            className={cn(
+              "rounded-full border px-3 py-1.5 text-xs font-bold tracking-widest transition-colors",
+              isScrolled
+                ? "border-brand-navy/20 text-brand-navy hover:bg-brand-slate"
+                : "border-white/40 text-white hover:bg-white/15"
+            )}
+          />
           <Button 
-            onClick={() => openWhatsApp("Hola Garcia Travel, me gustaría cotizar un viaje.", "menu")}
+            onClick={() => openWhatsApp(quoteMessage, "menu")}
             className="bg-brand-teal text-white hover:bg-brand-teal/90 rounded-full px-8 font-bold tracking-widest text-xs h-10 shadow-lg shadow-brand-teal/20"
           >
             <PlugConnectedIcon size={16} className="mr-2" />
-            COTIZAR
+            {quoteLabel}
           </Button>
         </div>
 
-        {/* Mobile Menu Toggle */}
-        <button
-          className={cn(
-            "p-2 transition-colors duration-300 lg:hidden",
-            isScrolled ? "text-brand-navy" : "text-white"
-          )}
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
+        {/* Mobile: idioma y menú */}
+        <div className="flex items-center gap-2 lg:hidden relative z-50">
+          <LanguageSwitcher
+            locale={locale}
+            alternateHref={alternateHref}
+            short
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-xs font-bold tracking-widest transition-colors",
+              isScrolled ? "border-brand-navy/20 text-brand-navy" : "border-white/40 text-white"
+            )}
+          />
+          <button
+            className={cn(
+              "p-2 transition-colors duration-300",
+              isScrolled ? "text-brand-navy" : "text-white"
+            )}
+            aria-label={locale === "en" ? "Menu" : "Menú"}
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Menu */}
@@ -124,11 +169,11 @@ const Header = () => {
           </Link>
         ))}
         <Button 
-          onClick={() => openWhatsApp("Hola Garcia Travel, me gustaría cotizar un viaje.", "menu-movil")}
+          onClick={() => openWhatsApp(quoteMessage, "menu-movil")}
           className="mt-4 w-full bg-brand-teal text-white rounded-full py-4 font-bold tracking-widest"
         >
           <PlugConnectedIcon size={18} className="mr-2" />
-          COTIZAR
+          {quoteLabel}
         </Button>
       </div>
     </header>

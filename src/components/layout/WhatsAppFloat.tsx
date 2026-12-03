@@ -2,21 +2,23 @@
 
 import { usePathname } from "next/navigation";
 import { openWhatsApp } from "@/lib/whatsapp";
+import { commonCopy } from "@/i18n/common";
+import type { Locale } from "@/i18n/config";
 
 /** Botón redondo de WhatsApp fijo abajo a la derecha en todas las páginas (menos el panel /admin). */
-const WhatsAppFloat = () => {
+const WhatsAppFloat = ({ locale = "es" }: { locale?: Locale }) => {
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return null;
 
   return (
     <button
       type="button"
-      onClick={() => openWhatsApp("Hola Garcia Travel, me gustaría cotizar un viaje.", "boton-flotante")}
-      aria-label="Escribir por WhatsApp a Garcia Travel Fantino"
+      onClick={() => openWhatsApp(commonCopy[locale].quoteMessage, "boton-flotante")}
+      aria-label={locale === "en" ? "Message Garcia Travel Fantino on WhatsApp" : "Escribir por WhatsApp a Garcia Travel Fantino"}
       className="group fixed bottom-5 right-5 z-40 flex items-center gap-3 md:bottom-8 md:right-8"
     >
       <span className="pointer-events-none hidden rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-navy opacity-0 shadow-lg transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 md:block">
-        ¿Te ayudamos con tu viaje?
+        {locale === "en" ? "Need help planning your trip?" : "¿Te ayudamos con tu viaje?"}
       </span>
       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 ring-4 ring-white transition-transform duration-300 group-hover:scale-110 md:h-16 md:w-16">
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7 fill-current md:h-8 md:w-8">

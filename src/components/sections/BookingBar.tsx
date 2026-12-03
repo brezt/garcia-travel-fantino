@@ -5,8 +5,9 @@ import { BedDouble, Calendar, MapPin, Plane, Search, Users } from "lucide-react"
 import { openWhatsApp } from "@/lib/whatsapp";
 import { buildBookingSearchUrl, isBookingEnabled } from "@/lib/booking";
 import { cn } from "@/lib/utils";
+import type { Locale } from "@/i18n/config";
 
-const packageDestinations = [
+const packageDestinationsEs = [
   "Punta Cana",
   "Samaná",
   "Bayahibe",
@@ -21,7 +22,22 @@ const packageDestinations = [
   "Viaje internacional",
 ];
 
-const hotelSuggestions = [
+const packageDestinationsEn = [
+  "Punta Cana",
+  "Samaná",
+  "Bayahibe",
+  "Puerto Plata",
+  "Santo Domingo",
+  "La Romana",
+  "Jarabacoa",
+  "Constanza",
+  "Cruise",
+  "Europe",
+  "United States",
+  "International trip",
+];
+
+const hotelSuggestionsEs = [
   "Punta Cana",
   "Bávaro",
   "Samaná",
@@ -42,13 +58,98 @@ const hotelSuggestions = [
   "Cancún",
 ];
 
-const travelerOptions = [
+const hotelSuggestionsEn = hotelSuggestionsEs.map((item) => (item === "Nueva York" ? "New York" : item));
+
+const travelerOptionsEs = [
   "1 Habitación, 2 Adultos",
   "1 Habitación, 1 Adulto",
   "2 Habitaciones, 4 Adultos",
   "Familiar (3+)",
   "Grupo",
 ];
+
+const travelerOptionsEn = [
+  "1 Room, 2 Adults",
+  "1 Room, 1 Adult",
+  "2 Rooms, 4 Adults",
+  "Family (3+)",
+  "Group",
+];
+
+const es = {
+  packageDestinations: packageDestinationsEs,
+  hotelSuggestions: hotelSuggestionsEs,
+  travelerOptions: travelerOptionsEs,
+  dateLocale: "es-DO",
+  toBeDefined: "Por definir",
+  messageIntro: "Solicitud de cotización desde la web de Garcia Travel:",
+  destination: "Destino",
+  departure: "Fecha de ida",
+  return: "Fecha de regreso",
+  people: "Personas",
+  messageOutro: "Quedo atento/a para recibir soporte y disponibilidad.",
+  errorDestination: "Escribe una ciudad o zona para buscar hoteles.",
+  errorDates: "La fecha de salida tiene que ser posterior a la de entrada.",
+  tabPackage: "Paquete o vuelo + hotel",
+  tabPackageShort: "Paquete",
+  tabHotel: "Solo hotel",
+  tablistAria: "Tipo de búsqueda",
+  selectDestination: "Selecciona un destino",
+  departureShort: "Ida",
+  returnShort: "Regreso",
+  quoteWhatsApp: "Cotizar por WhatsApp",
+  cityOrArea: "Ciudad o zona",
+  cityPlaceholder: "Ej.: Punta Cana",
+  checkin: "Entrada",
+  checkout: "Salida",
+  adults: "Adultos",
+  children: "Niños",
+  rooms: "Hab.",
+  searchBooking: "Buscar hoteles en Booking.com",
+  searchHotels: "Buscar hoteles",
+  bookingNote:
+    "Los resultados se abren en Booking.com. Garcia Travel puede recibir una comisión por las reservas, sin costo extra para ti.",
+  fullPackage: "¿Vuelo, traslados o excursiones? Cotiza el paquete completo",
+};
+
+const copy: Record<Locale, typeof es> = {
+  es,
+  en: {
+    packageDestinations: packageDestinationsEn,
+    hotelSuggestions: hotelSuggestionsEn,
+    travelerOptions: travelerOptionsEn,
+    dateLocale: "en-US",
+    toBeDefined: "Flexible",
+    messageIntro: "Quote request from the Garcia Travel website (English version):",
+    destination: "Destination",
+    departure: "Departure date",
+    return: "Return date",
+    people: "Travelers",
+    messageOutro: "Looking forward to your options and availability.",
+    errorDestination: "Enter a city or area to search for hotels.",
+    errorDates: "The check-out date must be after the check-in date.",
+    tabPackage: "Package or flight + hotel",
+    tabPackageShort: "Package",
+    tabHotel: "Hotel only",
+    tablistAria: "Search type",
+    selectDestination: "Choose a destination",
+    departureShort: "Depart",
+    returnShort: "Return",
+    quoteWhatsApp: "Get a quote on WhatsApp",
+    cityOrArea: "City or area",
+    cityPlaceholder: "E.g.: Punta Cana",
+    checkin: "Check-in",
+    checkout: "Check-out",
+    adults: "Adults",
+    children: "Children",
+    rooms: "Rooms",
+    searchBooking: "Search hotels on Booking.com",
+    searchHotels: "Search hotels",
+    bookingNote:
+      "Results open on Booking.com. Garcia Travel may earn a commission on bookings, at no extra cost to you.",
+    fullPackage: "Need flights, transfers or excursions? Get a quote for the full package",
+  },
+};
 
 type Mode = "paquete" | "hotel";
 
@@ -57,10 +158,10 @@ const labelClass = "text-[10px] uppercase font-bold text-brand-navy/50 tracking-
 const cellClass =
   "flex-1 w-full min-w-0 flex items-center gap-3 px-4 py-2 border-b md:border-b-0 md:border-r border-brand-slate";
 
-const formatDate = (value: string) => {
-  if (!value) return "Por definir";
+const formatDate = (value: string, t: typeof es) => {
+  if (!value) return t.toBeDefined;
 
-  return new Intl.DateTimeFormat("es-DO", {
+  return new Intl.DateTimeFormat(t.dateLocale, {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -73,7 +174,9 @@ const todayIso = () => {
   return now.toISOString().slice(0, 10);
 };
 
-const BookingBar = () => {
+const BookingBar = ({ locale = "es" }: { locale?: Locale }) => {
+  const t = copy[locale];
+  const { packageDestinations, hotelSuggestions, travelerOptions } = t;
   const [mode, setMode] = useState<Mode>("paquete");
 
   // Paquete o vuelo + hotel (WhatsApp)
@@ -95,13 +198,13 @@ const BookingBar = () => {
     event.preventDefault();
 
     const message = [
-      "Solicitud de cotización desde la web de Garcia Travel:",
-      `Destino: ${destination || "Por definir"}`,
-      `Fecha de ida: ${formatDate(departureDate)}`,
-      `Fecha de regreso: ${formatDate(returnDate)}`,
-      `Personas: ${travelers}`,
+      t.messageIntro,
+      `${t.destination}: ${destination || t.toBeDefined}`,
+      `${t.departure}: ${formatDate(departureDate, t)}`,
+      `${t.return}: ${formatDate(returnDate, t)}`,
+      `${t.people}: ${travelers}`,
       "",
-      "Quedo atento/a para recibir soporte y disponibilidad.",
+      t.messageOutro,
     ].join("\n");
 
     openWhatsApp(message, "buscador");
@@ -111,11 +214,11 @@ const BookingBar = () => {
     event.preventDefault();
 
     if (!hotelDestination.trim()) {
-      setHotelError("Escribe una ciudad o zona para buscar hoteles.");
+      setHotelError(t.errorDestination);
       return;
     }
     if (checkin && checkout && checkout <= checkin) {
-      setHotelError("La fecha de salida tiene que ser posterior a la de entrada.");
+      setHotelError(t.errorDates);
       return;
     }
     setHotelError("");
@@ -127,20 +230,21 @@ const BookingBar = () => {
       adults,
       children,
       rooms,
+      lang: locale,
     });
 
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const tabs: { id: Mode; label: string; shortLabel: string; Icon: typeof Plane }[] = [
-    { id: "paquete", label: "Paquete o vuelo + hotel", shortLabel: "Paquete", Icon: Plane },
-    { id: "hotel", label: "Solo hotel", shortLabel: "Solo hotel", Icon: BedDouble },
+    { id: "paquete", label: t.tabPackage, shortLabel: t.tabPackageShort, Icon: Plane },
+    { id: "hotel", label: t.tabHotel, shortLabel: t.tabHotel, Icon: BedDouble },
   ];
 
   return (
     <section className="relative z-30 -mt-16 px-6 max-w-6xl mx-auto">
       {isBookingEnabled ? (
-        <div role="tablist" aria-label="Tipo de búsqueda" className="flex gap-2 mb-2">
+        <div role="tablist" aria-label={t.tablistAria} className="flex gap-2 mb-2">
           {tabs.map(({ id, label, shortLabel, Icon }) => (
             <button
               key={id}
@@ -176,14 +280,14 @@ const BookingBar = () => {
           <div className={cellClass}>
             <MapPin className="text-brand-teal shrink-0" size={20} />
             <label className="flex flex-col w-full">
-              <span className={labelClass}>Destino</span>
+              <span className={labelClass}>{t.destination}</span>
               <select
                 id="paquete-destino"
                 value={destination}
                 onChange={(event) => setDestination(event.target.value)}
                 className={fieldClass}
               >
-                <option value="">Selecciona un destino</option>
+                <option value="">{t.selectDestination}</option>
                 {packageDestinations.map((item) => (
                   <option key={item} value={item}>
                     {item}
@@ -196,7 +300,7 @@ const BookingBar = () => {
           <div className={cellClass}>
             <Calendar className="text-brand-teal shrink-0" size={20} />
             <label className="flex flex-col w-full">
-              <span className={labelClass}>Ida</span>
+              <span className={labelClass}>{t.departureShort}</span>
               <input
                 id="paquete-ida"
                 type="date"
@@ -212,7 +316,7 @@ const BookingBar = () => {
           <div className={cellClass}>
             <Calendar className="text-brand-teal shrink-0" size={20} />
             <label className="flex flex-col w-full">
-              <span className={labelClass}>Regreso</span>
+              <span className={labelClass}>{t.returnShort}</span>
               <input
                 id="paquete-regreso"
                 type="date"
@@ -228,7 +332,7 @@ const BookingBar = () => {
           <div className={cn(cellClass, "md:border-r-0 border-b-0")}>
             <Users className="text-brand-teal shrink-0" size={20} />
             <label className="flex flex-col w-full">
-              <span className={labelClass}>Personas</span>
+              <span className={labelClass}>{t.people}</span>
               <select
                 id="paquete-personas"
                 value={travelers}
@@ -246,12 +350,12 @@ const BookingBar = () => {
 
           <button
             type="submit"
-            aria-label="Cotizar por WhatsApp"
-            title="Cotizar por WhatsApp"
+            aria-label={t.quoteWhatsApp}
+            title={t.quoteWhatsApp}
             className="w-full md:w-auto mt-2 md:mt-0 bg-brand-teal text-white p-4 rounded-xl hover:bg-brand-teal/90 transition-colors flex items-center justify-center gap-2"
           >
             <Search size={24} />
-            <span className="md:hidden text-sm font-bold uppercase tracking-wider">Cotizar por WhatsApp</span>
+            <span className="md:hidden text-sm font-bold uppercase tracking-wider">{t.quoteWhatsApp}</span>
           </button>
         </form>
       ) : (
@@ -266,12 +370,12 @@ const BookingBar = () => {
             <div className={cellClass}>
               <MapPin className="text-brand-teal shrink-0" size={20} />
               <label className="flex flex-col w-full">
-                <span className={labelClass}>Ciudad o zona</span>
+                <span className={labelClass}>{t.cityOrArea}</span>
                 <input
                   id="hotel-destino"
                   type="text"
                   list="hotel-sugerencias"
-                  placeholder="Ej.: Punta Cana"
+                  placeholder={t.cityPlaceholder}
                   value={hotelDestination}
                   onChange={(event) => setHotelDestination(event.target.value)}
                   className={cn(fieldClass, "cursor-text placeholder:text-brand-navy/40")}
@@ -288,7 +392,7 @@ const BookingBar = () => {
             <div className={cellClass}>
               <Calendar className="text-brand-teal shrink-0" size={20} />
               <label className="flex flex-col w-full">
-                <span className={labelClass}>Entrada</span>
+                <span className={labelClass}>{t.checkin}</span>
                 <input
                   id="hotel-entrada"
                   type="date"
@@ -304,7 +408,7 @@ const BookingBar = () => {
             <div className={cellClass}>
               <Calendar className="text-brand-teal shrink-0" size={20} />
               <label className="flex flex-col w-full">
-                <span className={labelClass}>Salida</span>
+                <span className={labelClass}>{t.checkout}</span>
                 <input
                   id="hotel-salida"
                   type="date"
@@ -321,7 +425,7 @@ const BookingBar = () => {
               <Users className="text-brand-teal shrink-0" size={20} />
               <div className="grid grid-cols-3 gap-2 w-full">
                 <label className="flex flex-col min-w-0">
-                  <span className={labelClass}>Adultos</span>
+                  <span className={labelClass}>{t.adults}</span>
                   <select id="hotel-adultos" value={adults} onChange={(e) => setAdults(Number(e.target.value))} className={fieldClass}>
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                       <option key={n} value={n}>{n}</option>
@@ -329,7 +433,7 @@ const BookingBar = () => {
                   </select>
                 </label>
                 <label className="flex flex-col min-w-0">
-                  <span className={labelClass}>Niños</span>
+                  <span className={labelClass}>{t.children}</span>
                   <select id="hotel-ninos" value={children} onChange={(e) => setChildren(Number(e.target.value))} className={fieldClass}>
                     {[0, 1, 2, 3, 4].map((n) => (
                       <option key={n} value={n}>{n}</option>
@@ -337,7 +441,7 @@ const BookingBar = () => {
                   </select>
                 </label>
                 <label className="flex flex-col min-w-0">
-                  <span className={labelClass}>Hab.</span>
+                  <span className={labelClass}>{t.rooms}</span>
                   <select id="hotel-habitaciones" value={rooms} onChange={(e) => setRooms(Number(e.target.value))} className={fieldClass}>
                     {[1, 2, 3, 4].map((n) => (
                       <option key={n} value={n}>{n}</option>
@@ -349,12 +453,12 @@ const BookingBar = () => {
 
             <button
               type="submit"
-              aria-label="Buscar hoteles en Booking.com"
-              title="Buscar hoteles en Booking.com"
+              aria-label={t.searchBooking}
+              title={t.searchBooking}
               className="w-full md:w-auto mt-2 md:mt-0 bg-brand-navy text-white p-4 rounded-xl hover:bg-brand-navy/90 transition-colors flex items-center justify-center gap-2"
             >
               <Search size={24} />
-              <span className="md:hidden text-sm font-bold uppercase tracking-wider">Buscar hoteles</span>
+              <span className="md:hidden text-sm font-bold uppercase tracking-wider">{t.searchHotels}</span>
             </button>
           </div>
 
@@ -363,7 +467,7 @@ const BookingBar = () => {
               <p role="alert" className="font-semibold text-red-700">{hotelError}</p>
             ) : (
               <p>
-                Los resultados se abren en Booking.com. Garcia Travel puede recibir una comisión por las reservas, sin costo extra para ti.
+                {t.bookingNote}
               </p>
             )}
             <button
@@ -371,7 +475,7 @@ const BookingBar = () => {
               onClick={() => setMode("paquete")}
               className="text-left font-bold text-brand-teal hover:underline md:text-right"
             >
-              ¿Vuelo, traslados o excursiones? Cotiza el paquete completo
+              {t.fullPackage}
             </button>
           </div>
         </form>

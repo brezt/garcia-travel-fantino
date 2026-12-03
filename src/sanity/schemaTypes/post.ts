@@ -42,6 +42,35 @@ export const post = defineType({
         }),
       ],
     }),
+    defineField({
+      name: "en",
+      title: "Versión en inglés",
+      description:
+        "Para publicar el artículo también en la web en inglés (/en/blog). Rellena al menos el título y el resumen; si falta el contenido, se muestra el texto en español.",
+      type: "object",
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        defineField({ name: "title", title: "Title (título en inglés)", type: "string" }),
+        defineField({ name: "excerpt", title: "Summary (resumen)", type: "text", rows: 3, validation: (rule) => rule.max(300) }),
+        defineField({ name: "coverAlt", title: "Cover photo description (texto alternativo)", type: "string" }),
+        defineField({
+          name: "body",
+          title: "Content (contenido)",
+          type: "array",
+          of: [
+            defineArrayMember({ type: "block" }),
+            defineArrayMember({
+              type: "image",
+              options: { hotspot: true },
+              fields: [
+                defineField({ name: "alt", title: "Alt text", type: "string" }),
+                defineField({ name: "caption", title: "Caption", type: "string" }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    }),
   ],
   orderings: [{ title: "Más recientes", name: "publishedAtDesc", by: [{ field: "publishedAt", direction: "desc" }] }],
   preview: { select: { title: "title", subtitle: "publishedAt", media: "coverImage" } },

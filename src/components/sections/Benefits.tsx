@@ -4,8 +4,9 @@ import React from "react";
 import Image from "next/image";
 import { Headphones, ShieldCheck, Star, Clock } from "lucide-react";
 import { motion } from "motion/react";
+import type { Locale } from "@/i18n/config";
 
-const benefits = [
+const benefitsEs = [
   {
     icon: <Headphones className="w-8 h-8 text-brand-teal" />,
     image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop",
@@ -32,7 +33,30 @@ const benefits = [
   },
 ];
 
-const Benefits = () => {
+const textsEn = [
+  {
+    title: "LOCAL ADVICE",
+    description: "Dominican travel experts guiding you every step of the way to make your dream trip happen.",
+  },
+  {
+    title: "PEACE OF MIND",
+    description: "We work with certified providers and travel insurance so you can travel worry-free.",
+  },
+  {
+    title: "VIP EXPERIENCE",
+    description: "We design exclusive itineraries so you can simply enjoy your trip.",
+  },
+  {
+    title: "24/7 ASSISTANCE",
+    description: "Ongoing support throughout your trip, no matter the time or place.",
+  },
+];
+
+const benefitsFor = (locale: Locale) =>
+  locale === "en" ? benefitsEs.map((benefit, index) => ({ ...benefit, ...textsEn[index] })) : benefitsEs;
+
+const Benefits = ({ locale = "es" }: { locale?: Locale }) => {
+  const benefits = benefitsFor(locale);
   return (
     <section className="py-20 px-6 bg-brand-slate" id="nosotros">
       <div className="max-w-7xl mx-auto">
