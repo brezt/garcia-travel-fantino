@@ -78,23 +78,47 @@ const contentProjection = `{
   "documents": documents[]{title, "url": asset->url}
 }`;
 
+/** Una dirección válida: minúsculas, números y guiones (ej. "punta-cana"). */
+const VALID_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Convierte un texto en dirección de página: "Cofresí Palm Beach & Spa" → "cofresi-palm-beach-spa". */
+export const slugify = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 96)
+    .replace(/-+$/, "");
+
+/**
+ * Si en el panel se pegó algo que no sirve como dirección (por ejemplo un enlace de
+ * Instagram), la página se generaría en una URL rota y daría error 404. En ese caso
+ * se usa la dirección creada a partir del título.
+ */
+const safeSlug = (slug: string, title: string) => {
+  const trimmed = slug.trim();
+  return VALID_SLUG.test(trimmed) ? trimmed : slugify(title) || slugify(trimmed);
+};
+
 const toContentPage = (doc: SanityContentPage): ContentPage => {
   const type = doc._type === "paquete" ? "package" : "destination";
   const heroImage = doc.heroImage ? imageUrl(doc.heroImage) : siteConfig.shareImagePath;
 
   return {
-    slug: doc.slug,
+    slug: safeSlug(doc.slug, doc.title),
     type,
-    title: doc.title,
-    shortTitle: doc.shortTitle || doc.title,
+    title: doc.title.trim(),
+    shortTitle: (doc.shortTitle || doc.title).trim(),
     metaTitle: `${doc.title} | ${siteConfig.name}`,
     description: doc.description || "",
     heroImage,
     imageAlt: doc.heroImage?.alt || doc.title,
     eyebrow: doc.eyebrow || (type === "package" ? "Promoción" : "Destino"),
-    location: doc.location || "",
-    duration: doc.duration || undefined,
-    price: doc.price || undefined,
+    location: doc.location?.trim() || "",
+    duration: doc.duration?.trim() || undefined,
+    price: doc.price?.trim() || undefined,
     validUntil: doc.validUntil || undefined,
     featured: Boolean(doc.featured),
     promoImage: doc.promoImage ? imageUrl(doc.promoImage, 2000) : undefined,

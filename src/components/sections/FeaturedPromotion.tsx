@@ -60,14 +60,16 @@ const FeaturedPromotion = ({ promo }: FeaturedPromotionProps) => {
           viewport={{ once: true }}
           className="overflow-hidden rounded-[2rem] bg-white shadow-2xl"
         >
-          <div className="w-full bg-brand-slate">
+          <div className="flex w-full justify-center bg-brand-navy">
+            {/* El flyer se ve entero: los horizontales ocupan todo el ancho y los
+                verticales o cuadrados no pasan del alto de la pantalla. */}
             <img
               src={promo.promoImage ?? promo.heroImage}
               alt={promo.imageAlt}
               loading="eager"
               decoding="async"
               fetchPriority="high"
-              className="block h-auto w-full"
+              className="block h-auto max-h-[85vh] w-auto max-w-full"
             />
           </div>
 

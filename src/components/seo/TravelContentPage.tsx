@@ -33,7 +33,9 @@ const TravelContentPage = ({ page, related = [] }: TravelContentPageProps) => {
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          // Con flyer, el fondo va difuminado (el flyer se ve entero más abajo) para que
+          // su texto recortado no se mezcle con el título.
+          className={page.promoImage ? "scale-110 object-cover blur-md" : "object-cover"}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-brand-navy/70 via-brand-navy/45 to-brand-slate" />
 
@@ -89,6 +91,17 @@ const TravelContentPage = ({ page, related = [] }: TravelContentPageProps) => {
       <section id="detalles" className="px-6 py-16">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_360px]">
           <div className="space-y-8">
+            {page.promoImage ? (
+              <figure className="flex justify-center overflow-hidden rounded-[2rem] bg-brand-navy shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={page.promoImage}
+                  alt={page.imageAlt}
+                  decoding="async"
+                  className="block h-auto max-h-[90vh] w-auto max-w-full"
+                />
+              </figure>
+            ) : null}
             <div className="rounded-[2rem] bg-white p-8 shadow-sm md:p-10">
               <div className="mb-8 flex flex-wrap gap-3">
                 {page.location ? (
